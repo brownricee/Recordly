@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { createProcessedMicrophoneConstraints } from "./recordingMicrophoneCapture";
 
 export interface AudioLevelMeterOptions {
 	enabled: boolean;
 	deviceId?: string;
 	smoothingFactor?: number;
+	/** Chromium's gain control moves the system mic volume, which would change a live recording. */
+	unprocessed?: boolean;
 }
 
 export function useAudioLevelMeter(options: AudioLevelMeterOptions) {
@@ -43,10 +46,14 @@ export function useAudioLevelMeter(options: AudioLevelMeterOptions) {
 
 		const startMonitoring = async () => {
 			try {
-				const constraints: MediaStreamConstraints = {
-					audio: options.deviceId ? { deviceId: { exact: options.deviceId } } : true,
-					video: false,
-				};
+				const constraints: MediaStreamConstraints = options.unprocessed
+					? createProcessedMicrophoneConstraints(options.deviceId, "raw")
+					: {
+							audio: options.deviceId
+								? { deviceId: { exact: options.deviceId } }
+								: true,
+							video: false,
+						};
 
 				const stream = await navigator.mediaDevices.getUserMedia(constraints);
 				if (!mounted) {
@@ -107,7 +114,7 @@ export function useAudioLevelMeter(options: AudioLevelMeterOptions) {
 			mounted = false;
 			cleanup();
 		};
-	}, [options.deviceId, options.enabled, options.smoothingFactor]);
+	}, [options.deviceId, options.enabled, options.smoothingFactor, options.unprocessed]);
 
 	return { level, status };
 }

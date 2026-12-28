@@ -22,6 +22,7 @@ function Preview() {
 				<RecordingControls
 					paused={paused}
 					elapsed={65}
+					microphoneEnabled={false}
 					formatTime={() => "01:05"}
 					onPauseResume={() => setPaused((value) => !value)}
 					onStopRecording={() => setAction("stop")}
